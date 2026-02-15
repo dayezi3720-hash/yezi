@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCP Containment Breach - Bodycam Footage</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { overflow: hidden; background: #000; font-family: 'Courier New', monospace; }
+    canvas { display: block; }
+
+    #blocker {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.85);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100; cursor: pointer;
+      flex-direction: column;
+    }
+
+    #blocker .title {
+      color: #00ff41;
+      font-size: 28px;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px #00ff41;
+      animation: flicker 3s infinite;
+    }
+
+    #blocker .subtitle {
+      color: #888;
+      font-size: 14px;
+      letter-spacing: 2px;
+      margin-bottom: 40px;
+    }
+
+    #blocker .instructions {
+      color: #aaa;
+      font-size: 13px;
+      line-height: 2;
+      text-align: center;
+    }
+
+    #blocker .instructions span {
+      color: #00ff41;
+      border: 1px solid #00ff41;
+      padding: 2px 8px;
+      font-size: 11px;
+    }
+
+    #blocker .click-hint {
+      color: #00ff41;
+      font-size: 16px;
+      margin-top: 40px;
+      animation: pulse 2s infinite;
+    }
+
+    #blocker .warning {
+      color: #ff3333;
+      font-size: 11px;
+      margin-top: 30px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    @keyframes flicker {
+      0%, 100% { opacity: 1; }
+      92% { opacity: 1; }
+      93% { opacity: 0.3; }
+      94% { opacity: 1; }
+      96% { opacity: 0.5; }
+      97% { opacity: 1; }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    #hud {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 10;
+    }
+
+    #hud .rec {
+      position: absolute; top: 20px; left: 20px;
+      color: #ff0000; font-size: 14px; letter-spacing: 2px;
+    }
+
+    #hud .rec .dot {
+      display: inline-block; width: 8px; height: 8px;
+      background: #ff0000; border-radius: 50%;
+      margin-right: 6px; vertical-align: middle;
+      animation: recBlink 1s infinite;
+    }
+
+    @keyframes recBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    #hud .timestamp {
+      position: absolute; top: 20px; right: 20px;
+      color: #ccc; font-size: 12px; letter-spacing: 1px;
+    }
+
+    #hud .battery {
+      position: absolute; top: 42px; right: 20px;
+      color: #aaa; font-size: 11px;
+    }
+
+    #hud .classification {
+      position: absolute; bottom: 20px; left: 20px;
+      color: #ff6600; font-size: 11px; letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    #hud .crosshair {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 20px; height: 20px;
+    }
+
+    #hud .crosshair::before, #hud .crosshair::after {
+      content: ''; position: absolute;
+      background: rgba(255,255,255,0.4);
+    }
+
+    #hud .crosshair::before {
+      width: 1px; height: 100%;
+      left: 50%; top: 0;
+    }
+
+    #hud .crosshair::after {
+      width: 100%; height: 1px;
+      top: 50%; left: 0;
+    }
+
+    #hud .scan-info {
+      position: absolute; bottom: 20px; right: 20px;
+      color: #00ff41; font-size: 12px; letter-spacing: 1px;
+      opacity: 0; transition: opacity 0.3s;
+    }
+
+    #hud .scan-info.active {
+      opacity: 1;
+    }
+
+    #hud .scan-result {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%) translateY(60px);
+      color: #00ff41; font-size: 13px; letter-spacing: 2px;
+      text-align: center;
+      text-shadow: 0 0 8px #00ff41;
+      opacity: 0; transition: opacity 0.5s;
+    }
+
+    #hud .scan-result.active {
+      opacity: 1;
+    }
+
+    #hud .warning-flash {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(255, 0, 0, 0.15);
+      opacity: 0; transition: opacity 0.2s;
+      pointer-events: none;
+    }
+
+    #hud .warning-flash.active {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="blocker">
+    <div class="title">SCP Foundation</div>
+    <div class="subtitle">Bodycam Recovery Footage #4721</div>
+    <div class="instructions">
+      <span>W A S D</span> Move &nbsp;&nbsp;
+      <span>MOUSE</span> Look &nbsp;&nbsp;
+      <span>SHIFT</span> Run<br>
+      <span>LMB</span> Scanner &nbsp;&nbsp;
+      <span>F</span> Flashlight &nbsp;&nbsp;
+      <span>E</span> Interact
+    </div>
+    <div class="click-hint">[ Click to Begin Playback ]</div>
+    <div class="warning">Classified - Level 4 Clearance Required</div>
+  </div>
+
+  <div id="hud" style="display:none;">
+    <div class="rec"><span class="dot"></span>REC</div>
+    <div class="timestamp" id="timestamp">2024-03-15 02:47:33</div>
+    <div class="battery" id="battery">BAT: 73%</div>
+    <div class="classification">SCP Foundation - Site-19 - Sublevel B3</div>
+    <div class="crosshair"></div>
+    <div class="scan-info" id="scanInfo">SCANNING...</div>
+    <div class="scan-result" id="scanResult"></div>
+    <div class="warning-flash" id="warningFlash"></div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
